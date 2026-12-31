@@ -17,12 +17,21 @@ describe('app envelopes', () => {
     expect(typeof res.body.error.message).toBe('string');
   });
 
-  it('returns 501 NOT_IMPLEMENTED for Phase 3+ placeholder routes', async () => {
-    for (const path of ['/api/reviews', '/api/webhooks/github']) {
-      const res = await request(app).get(path);
-      expect(res.status).toBe(501);
-      expect(res.body.error.code).toBe('NOT_IMPLEMENTED');
-    }
+  it('rejects state-changing requests from other origins', async () => {
+    const res = await request(app)
+      .post('/api/repos')
+      .set('Origin', 'https://evil.test')
+      .send({ owner: 'a', name: 'b' });
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ORIGIN_NOT_ALLOWED');
+  });
+
+  it('lets the configured frontend origin through', async () => {
+    const res = await request(app)
+      .post('/api/repos')
+      .set('Origin', 'http://localhost:5173')
+      .send({});
+    expect(res.status).toBe(422);
   });
 
   afterAll(async () => {

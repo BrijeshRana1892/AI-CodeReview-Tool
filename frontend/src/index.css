@@ -7,3 +7,20 @@ body,
 #root {
   height: 100%;
 }
+
+/* Rendered markdown in review comments */
+.markdown > * + * {
+  margin-top: 0.5rem;
+}
+.markdown code {
+  @apply rounded bg-slate-100 px-1 font-mono text-xs;
+}
+.markdown pre {
+  @apply overflow-x-auto rounded bg-slate-100 p-2;
+}
+.markdown ul {
+  @apply list-inside list-disc;
+}
+.markdown a {
+  @apply underline;
+}

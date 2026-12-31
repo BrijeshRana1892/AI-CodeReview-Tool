@@ -8,5 +8,7 @@ module.exports = {
   moduleNameMapper: {
     '^ioredis$': '<rootDir>/tests/setup/redis-mock.js',
   },
+  collectCoverageFrom: ['src/services/**/*.js'],
+  coverageThreshold: { global: { lines: 80, statements: 80 } },
   verbose: false,
 };

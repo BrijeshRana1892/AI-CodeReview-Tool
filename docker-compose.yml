@@ -4,7 +4,7 @@ services:
     container_name: acr-redis
     restart: unless-stopped
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379'
     volumes:
       - redis-data:/data
     networks:
@@ -17,7 +17,8 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       target: dev
     container_name: acr-backend
     restart: unless-stopped
@@ -27,10 +28,10 @@ services:
       REDIS_URL: redis://redis:6379
       SQLITE_PATH: /app/data/acr.sqlite
     ports:
-      - '3001:3001'
+      - '127.0.0.1:3001:3001'
     volumes:
-      - ./backend/src:/app/src
-      - ./backend/tests:/app/tests
+      - ./backend/src:/app/backend/src
+      - ./backend/tests:/app/backend/tests
       - ./data:/app/data
     depends_on:
       redis:
@@ -38,7 +39,7 @@ services:
     networks:
       - acr-net
     healthcheck:
-      test: ['CMD', 'wget', '-qO-', 'http://localhost:3001/api/health']
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3001/api/health']
       interval: 10s
       timeout: 3s
       retries: 5
@@ -46,15 +47,18 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: .
+      dockerfile: frontend/Dockerfile
       target: dev
     container_name: acr-frontend
     restart: unless-stopped
+    environment:
+      VITE_API_URL: http://backend:3001
     ports:
-      - '5173:5173'
+      - '127.0.0.1:5173:5173'
     volumes:
-      - ./frontend/src:/app/src
-      - ./frontend/index.html:/app/index.html
+      - ./frontend/src:/app/frontend/src
+      - ./frontend/index.html:/app/frontend/index.html
     depends_on:
       - backend
     networks:

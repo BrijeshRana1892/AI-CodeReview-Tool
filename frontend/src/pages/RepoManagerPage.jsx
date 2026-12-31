@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useRepos, useDeleteRepo } from '../hooks/useRepos';
+import { useRepos, useDeleteRepo, useIndexRepo } from '../hooks/useRepos';
+import { toast } from '../lib/toast';
 import AddRepoDialog from '../components/AddRepoDialog';
 import Badge from '../components/Badge';
 import Skeleton from '../components/Skeleton';
@@ -9,6 +10,7 @@ import ErrorState from '../components/ErrorState';
 export default function RepoManagerPage() {
   const { data, isLoading, isError, error } = useRepos();
   const remove = useDeleteRepo();
+  const index = useIndexRepo();
   const [open, setOpen] = useState(false);
 
   return (
@@ -59,8 +61,43 @@ export default function RepoManagerPage() {
                   <Badge tone={repo.indexStatus}>index: {repo.indexStatus}</Badge>
                   {repo.chunkCount > 0 ? <span>{repo.chunkCount} chunks</span> : null}
                 </div>
+                {repo.indexStatus === 'running' ? (
+                  <div
+                    role="progressbar"
+                    aria-label={`indexing ${repo.fullName}`}
+                    aria-valuenow={repo.indexProgress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="mt-2 h-1.5 w-48 overflow-hidden rounded-full bg-slate-200"
+                  >
+                    <div
+                      className="h-full bg-blue-500 transition-all"
+                      style={{ width: `${repo.indexProgress}%` }}
+                    />
+                  </div>
+                ) : null}
+                {repo.indexStatus === 'failed' && repo.indexError ? (
+                  <p className="mt-1 text-xs text-red-600">{repo.indexError}</p>
+                ) : null}
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={repo.indexStatus === 'running'}
+                  onClick={() =>
+                    index.mutate(repo.id, {
+                      onError: (err) => toast.error(`Could not start indexing: ${err.message}`),
+                    })
+                  }
+                  aria-label={`index ${repo.fullName}`}
+                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {repo.indexStatus === 'running'
+                    ? 'Indexing…'
+                    : repo.indexStatus === 'done'
+                      ? 'Re-index'
+                      : 'Index'}
+                </button>
                 <Link
                   to={`/repos/${repo.id}/pulls`}
                   className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
@@ -70,7 +107,11 @@ export default function RepoManagerPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (confirm(`Remove ${repo.fullName}?`)) remove.mutate(repo.id);
+                    if (confirm(`Remove ${repo.fullName}?`)) {
+                      remove.mutate(repo.id, {
+                        onError: (err) => toast.error(`Could not remove repo: ${err.message}`),
+                      });
+                    }
                   }}
                   className="rounded-md px-2 py-1 text-sm text-slate-400 hover:bg-red-50 hover:text-red-600"
                   aria-label={`delete ${repo.fullName}`}

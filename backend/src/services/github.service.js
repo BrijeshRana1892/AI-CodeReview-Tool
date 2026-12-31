@@ -86,6 +86,11 @@ async function getPull(owner, name, number) {
   });
 }
 
+// Drop cached PR metadata so the next read sees the current head SHA.
+async function invalidatePull(owner, name, number) {
+  await cache.del(`acr:gh:pr:${owner}/${name}#${number}`);
+}
+
 async function getPullDiff(owner, name, number) {
   const pr = await getPull(owner, name, number);
   const sha = pr.head.sha;
@@ -140,15 +145,41 @@ async function getFileContent(owner, name, filePath, ref) {
   });
 }
 
-async function postReviewComments(owner, name, number, body) {
+// Resolve a branch to its commit and list every blob in the tree.
+async function getTree(owner, name, branch) {
+  try {
+    const ref = await client().repos.getBranch({ owner, repo: name, branch });
+    const commitSha = ref.data.commit.sha;
+    const res = await client().git.getTree({
+      owner,
+      repo: name,
+      tree_sha: commitSha,
+      recursive: '1',
+    });
+    if (res.data.truncated) {
+      logger.warn({ repo: `${owner}/${name}` }, 'github tree truncated — index will be partial');
+    }
+    return {
+      commitSha,
+      files: res.data.tree
+        .filter((e) => e.type === 'blob')
+        .map((e) => ({ path: e.path, size: e.size ?? 0 })),
+    };
+  } catch (err) {
+    throw wrap(err);
+  }
+}
+
+async function postReviewComments(owner, name, number, { summary, commitId, comments = [] }) {
   try {
     const res = await client().pulls.createReview({
       owner,
       repo: name,
       pull_number: number,
+      commit_id: commitId,
       event: 'COMMENT',
-      body: body.summary,
-      comments: (body.comments || []).map((c) => ({
+      body: summary,
+      comments: comments.map((c) => ({
         path: c.path,
         line: c.line,
         side: 'RIGHT',
@@ -158,6 +189,30 @@ async function postReviewComments(owner, name, number, body) {
     return { id: res.data.id, htmlUrl: res.data.html_url };
   } catch (err) {
     throw wrap(err);
+  }
+}
+
+async function listReviewCommentIds(owner, name, number, reviewId) {
+  try {
+    const res = await client().pulls.listCommentsForReview({
+      owner,
+      repo: name,
+      pull_number: number,
+      review_id: reviewId,
+      per_page: 100,
+    });
+    return res.data.map((c) => c.id);
+  } catch (err) {
+    throw wrap(err);
+  }
+}
+
+async function ping() {
+  try {
+    await client().rateLimit.get();
+    return 'ok';
+  } catch {
+    return 'down';
   }
 }
 
@@ -191,10 +246,12 @@ module.exports = {
   getRepo,
   listPulls,
   getPull,
+  invalidatePull,
   getPullDiff,
+  getTree,
   getFileContent,
   postReviewComments,
+  listReviewCommentIds,
+  ping,
   resetForTests,
 };
-
-void logger;

@@ -5,6 +5,9 @@ const { z } = require('zod');
 const createError = require('http-errors');
 const repoService = require('../services/repo.service');
 const github = require('../services/github.service');
+const vectors = require('../services/vectorstore.service');
+const { requestIndex } = require('../services/index-job.service');
+const logger = require('../config/logger');
 
 const router = express.Router();
 
@@ -45,9 +48,14 @@ router.get('/:id', (req, res, next) => {
   }
 });
 
-router.delete('/:id', (req, res, next) => {
+router.delete('/:id', async (req, res, next) => {
   try {
     repoService.deleteRepo(req.params.id);
+    try {
+      await vectors.deleteNamespace(vectors.repoNamespace(req.params.id));
+    } catch (err) {
+      logger.warn({ err, repoId: req.params.id }, 'repo removed but its vectors remain');
+    }
     res.status(204).end();
   } catch (err) {
     next(err);
@@ -93,9 +101,12 @@ router.get('/:id/pulls/:num/diff', async (req, res, next) => {
   }
 });
 
-// Phase 3 placeholders for indexing — kept here so repo routes own their surface.
-router.post('/:id/index', (_req, _res, next) => {
-  next(createError(501, 'Indexing lands in Phase 3', { code: 'NOT_IMPLEMENTED' }));
+router.post('/:id/index', async (req, res, next) => {
+  try {
+    res.status(202).json(await requestIndex(req.params.id));
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.get('/:id/index/status', (req, res, next) => {

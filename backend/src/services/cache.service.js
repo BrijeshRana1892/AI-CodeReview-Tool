@@ -1,11 +1,12 @@
 'use strict';
 
-const { getRedis } = require('../config/redis');
+const { getRedis, isEnabled } = require('../config/redis');
 const logger = require('../config/logger');
 
 const metrics = { hits: 0, misses: 0, errors: 0 };
 
 async function getJSON(key) {
+  if (!isEnabled()) return null;
   try {
     const raw = await getRedis().get(key);
     if (raw == null) {
@@ -22,6 +23,7 @@ async function getJSON(key) {
 }
 
 async function setJSON(key, value, ttlSeconds) {
+  if (!isEnabled()) return;
   try {
     const raw = JSON.stringify(value);
     if (ttlSeconds && ttlSeconds > 0) {
@@ -36,11 +38,25 @@ async function setJSON(key, value, ttlSeconds) {
 }
 
 async function del(key) {
+  if (!isEnabled()) return;
   try {
     await getRedis().del(key);
   } catch (err) {
     metrics.errors += 1;
     logger.warn({ err, key }, 'cache del failed');
+  }
+}
+
+// Atomically claim a key. True when this caller is first. Without Redis every
+// caller is "first"; callers needing a hard guarantee must also check the DB.
+async function claim(key, ttlSeconds) {
+  if (!isEnabled()) return true;
+  try {
+    return (await getRedis().set(key, '1', 'EX', ttlSeconds, 'NX')) === 'OK';
+  } catch (err) {
+    metrics.errors += 1;
+    logger.warn({ err, key }, 'cache claim failed');
+    return true;
   }
 }
 
@@ -68,4 +84,4 @@ function resetMetrics() {
   metrics.errors = 0;
 }
 
-module.exports = { getJSON, setJSON, del, getOrSet, getMetrics, resetMetrics };
+module.exports = { getJSON, setJSON, del, claim, getOrSet, getMetrics, resetMetrics };

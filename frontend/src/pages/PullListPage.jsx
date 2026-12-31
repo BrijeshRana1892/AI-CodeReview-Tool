@@ -23,10 +23,7 @@ export default function PullListPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          to="/repos"
-          className="text-xs font-medium text-slate-500 hover:text-slate-700"
-        >
+        <Link to="/repos" className="text-xs font-medium text-slate-500 hover:text-slate-700">
           ← Repositories
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
@@ -76,9 +73,7 @@ export default function PullListPage() {
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-slate-400">
-                      #{pull.number}
-                    </span>
+                    <span className="font-mono text-xs text-slate-400">#{pull.number}</span>
                     <Badge tone={pullTone(pull)}>
                       {pull.mergedAt ? 'merged' : pull.draft ? 'draft' : pull.state}
                     </Badge>

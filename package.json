@@ -1,6 +1,6 @@
 {
   "name": "ai-code-review",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "AI-powered code review tool — RAG + LLM over GitHub PRs",
   "workspaces": [
@@ -13,9 +13,13 @@
     "test": "npm test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md,yml,yaml}\"",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "seed:kb": "npm run seed:kb -w backend"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "concurrently": "^8.2.2",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^9.1.2",

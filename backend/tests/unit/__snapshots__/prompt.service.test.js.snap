@@ -1,0 +1,39 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`buildFilePrompt matches the golden prompt 1`] = `
+"## Repo
+acme/widgets @ abc123
+
+## PR #7: Greeting
+Please review.
+
+## Changed file: src/hello.js
+### Diff
+@@ -1,3 +1,4 @@
+    1  function hello() {
+      -  return 'hi';
+    2 +  return 'hello';
+    3 +  // greeting
+    4  }
+
+### Head file (for context, ±20 lines around hunks)
+    1 function hello() {
+    2   return 'hello';
+    3   // greeting
+    4 }
+    5 
+
+## Retrieved repo context
+\`\`\`javascript
+// src/b.js:5-6
+const b = 1;
+\`\`\`
+
+## Retrieved best-practice references
+[docId: d1] Doc (Src, https://x.test)
+Be careful.
+
+## Output schema
+<schema>
+Respond with ONLY the JSON object. No prose outside JSON."
+`;

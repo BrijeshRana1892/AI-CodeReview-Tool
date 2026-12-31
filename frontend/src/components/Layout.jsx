@@ -1,5 +1,7 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
+import ErrorBoundary from './ErrorBoundary';
+import Toaster from './Toaster';
 
 const nav = [
   { to: '/', label: 'Dashboard', end: true },
@@ -8,6 +10,7 @@ const nav = [
 ];
 
 export default function Layout() {
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-slate-200 bg-white">
@@ -25,9 +28,7 @@ export default function Layout() {
                 className={({ isActive }) =>
                   clsx(
                     'rounded-md px-3 py-1.5 text-sm font-medium transition',
-                    isActive
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100',
+                    isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100',
                   )
                 }
               >
@@ -38,11 +39,15 @@ export default function Layout() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
-        <Outlet />
+        {/* Keyed so that navigating away clears a crashed page. */}
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
-        Phase 2 · GitHub integration
+        AI reviews can be wrong. Verify findings before acting on them.
       </footer>
+      <Toaster />
     </div>
   );
 }

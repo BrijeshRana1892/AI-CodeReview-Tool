@@ -1,0 +1,191 @@
+[
+  {
+    "docId": "owasp-a01-access-control",
+    "ruleId": "sec.broken-access-control",
+    "category": "security",
+    "source": "OWASP Top 10 2021",
+    "title": "A01 Broken Access Control",
+    "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
+    "text": "Enforce authorization on the server for every request, denying by default. Check that the current user owns or may act on the specific record, not only that they are logged in. Object identifiers taken from the URL or body (user id, order id, file name) are attacker-controlled, so loading a record by id without an ownership check is an insecure direct object reference."
+  },
+  {
+    "docId": "owasp-a02-crypto",
+    "ruleId": "sec.weak-crypto",
+    "category": "security",
+    "source": "OWASP Top 10 2021",
+    "title": "A02 Cryptographic Failures",
+    "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/",
+    "text": "Do not use MD5 or SHA-1 for security purposes. Hash passwords with a slow salted algorithm such as Argon2id, scrypt or bcrypt. Generate tokens, session ids and reset codes with a cryptographically secure random source (crypto.randomBytes, secrets.token_urlsafe), never Math.random or random.random. Never disable TLS certificate verification. Compare secrets and signatures in constant time."
+  },
+  {
+    "docId": "owasp-a03-sql-injection",
+    "ruleId": "sec.sql-injection",
+    "category": "security",
+    "source": "OWASP Top 10 2021",
+    "title": "A03 Injection: SQL",
+    "url": "https://owasp.org/Top10/A03_2021-Injection/",
+    "text": "Never build SQL SELECT, INSERT, UPDATE or DELETE statements by concatenating or interpolating strings with user input. Use parameterized queries or prepared statements with placeholders so the database driver treats values as data. Table and column names cannot be bound as parameters; restrict them to an allowlist. ORM raw-query helpers have the same risk."
+  },
+  {
+    "docId": "owasp-a03-command-injection",
+    "ruleId": "sec.command-injection",
+    "category": "security",
+    "source": "OWASP OS Command Injection Defense",
+    "title": "OS command injection",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html",
+    "text": "Avoid passing user input to a shell. In Node.js prefer child_process.execFile or spawn with an argument array over exec with a string. In Python prefer subprocess.run with a list and shell=False over os.system or shell=True. Validate arguments against an allowlist and guard against values that begin with a dash and are parsed as options."
+  },
+  {
+    "docId": "owasp-code-injection",
+    "ruleId": "sec.code-injection",
+    "category": "security",
+    "source": "CWE-95",
+    "title": "Dynamic code evaluation",
+    "url": "https://cwe.mitre.org/data/definitions/95.html",
+    "text": "eval, new Function, setTimeout with a string, and Python exec or eval execute arbitrary code when any part of the string is attacker-influenced. Parse data with JSON.parse or ast.literal_eval, and replace dynamic dispatch with an explicit lookup table. Python pickle.loads and yaml.load on untrusted input carry the same risk."
+  },
+  {
+    "docId": "owasp-xss",
+    "ruleId": "sec.xss",
+    "category": "security",
+    "source": "OWASP XSS Prevention",
+    "title": "Cross-site scripting",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "text": "Rely on framework auto-escaping. innerHTML, outerHTML, document.write and React dangerouslySetInnerHTML bypass it, so only pass them HTML that was sanitized with a maintained library such as DOMPurify. Use textContent for text. Validate URL schemes before placing user input in href or src because javascript: URLs execute."
+  },
+  {
+    "docId": "owasp-secrets",
+    "ruleId": "sec.hardcoded-secret",
+    "category": "security",
+    "source": "OWASP Secrets Management",
+    "title": "Hardcoded credentials",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+    "text": "API keys, passwords, tokens and private keys must not be committed to source control or written to logs. Load them from environment variables or a secret manager and fail at startup when a required secret is missing. A secret that was ever committed must be rotated, because deleting the line leaves it in history."
+  },
+  {
+    "docId": "owasp-ssrf",
+    "ruleId": "sec.ssrf",
+    "category": "security",
+    "source": "OWASP Top 10 2021",
+    "title": "A10 Server-Side Request Forgery",
+    "url": "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/",
+    "text": "When the server fetches a URL supplied by a user, an attacker can reach internal services and cloud metadata endpoints. Allowlist schemes and hosts, resolve and block private address ranges, disable or re-validate redirects, and do not return raw upstream responses to the client."
+  },
+  {
+    "docId": "owasp-path-traversal",
+    "ruleId": "sec.path-traversal",
+    "category": "security",
+    "source": "CWE-22",
+    "title": "Path traversal",
+    "url": "https://cwe.mitre.org/data/definitions/22.html",
+    "text": "Joining user input to a directory with path.join or os.path.join does not stop ../ sequences or absolute paths. Resolve the final path and verify it stays inside the intended base directory, or map identifiers to file names on the server. The same applies when extracting archive entries."
+  },
+  {
+    "docId": "input-validation",
+    "ruleId": "sec.input-validation",
+    "category": "security",
+    "source": "OWASP Input Validation",
+    "title": "Validate input at the boundary",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+    "text": "Validate request bodies, query parameters and webhook payloads against a schema at the edge: type, length, range and allowed values. Bound page sizes and upload sizes. Do not spread an unvalidated request body into a database update, which lets callers set fields such as role or isAdmin."
+  },
+  {
+    "docId": "error-handling",
+    "ruleId": "qual.swallowed-error",
+    "category": "quality",
+    "source": "Node.js documentation",
+    "title": "Do not swallow errors",
+    "url": "https://nodejs.org/api/errors.html",
+    "text": "An empty catch block or a bare Python except hides failures and makes incidents hard to diagnose. Catch only errors you can handle, log with context, and re-throw the rest. Preserve the original error as the cause when wrapping. Do not return internal error messages or stack traces to API clients."
+  },
+  {
+    "docId": "async-promises",
+    "ruleId": "js.unhandled-promise",
+    "category": "quality",
+    "source": "MDN Web Docs",
+    "title": "Await or handle every promise",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
+    "text": "A promise that is neither awaited nor given a catch handler loses its errors and may crash Node.js as an unhandled rejection. Array.prototype.forEach ignores promises returned by an async callback; use for...of with await for sequential work or Promise.all over map for concurrent work. Express 4 does not forward rejections from async handlers to the error middleware."
+  },
+  {
+    "docId": "js-strict-equality",
+    "ruleId": "js.strict-equality",
+    "category": "best-practice",
+    "source": "MDN Web Docs",
+    "title": "Prefer strict equality",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness",
+    "text": "The == operator coerces operands before comparing, so 0 == '' and null == undefined are true. Use === and !== by default. Comparing with == null to match both null and undefined is an accepted idiom. Use Number.isNaN rather than comparing with NaN."
+  },
+  {
+    "docId": "react-effects",
+    "ruleId": "react.effects",
+    "category": "best-practice",
+    "source": "React documentation",
+    "title": "You might not need an effect",
+    "url": "https://react.dev/learn/you-might-not-need-an-effect",
+    "text": "Use useEffect only to synchronize with external systems. Compute derived values during render rather than copying props into state. List every reactive value in the dependency array, and return a cleanup function for subscriptions, timers and listeners. Guard asynchronous work in effects against setting state from a stale request."
+  },
+  {
+    "docId": "react-keys",
+    "ruleId": "react.keys",
+    "category": "best-practice",
+    "source": "React documentation",
+    "title": "Stable list keys",
+    "url": "https://react.dev/learn/rendering-lists",
+    "text": "Give each rendered list item a key that is stable and unique among siblings, normally an id from the data. Array indexes as keys cause state to attach to the wrong row when items are inserted, removed or reordered, and random keys remount every item on each render."
+  },
+  {
+    "docId": "perf-n-plus-one",
+    "ruleId": "perf.n-plus-one",
+    "category": "performance",
+    "source": "SQLAlchemy documentation",
+    "title": "Avoid N+1 queries",
+    "url": "https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html",
+    "text": "Running a database query or network call inside a loop over results multiplies latency by the number of rows. Fetch related rows with a join or a single IN query, use the ORM's eager loading, or batch requests. Add pagination or a limit to queries whose result can grow without bound."
+  },
+  {
+    "docId": "node-event-loop",
+    "ruleId": "perf.blocking-event-loop",
+    "category": "performance",
+    "source": "Node.js documentation",
+    "title": "Do not block the event loop",
+    "url": "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop",
+    "text": "Synchronous file, crypto and compression calls such as fs.readFileSync or crypto.pbkdf2Sync stall every request while they run. Use asynchronous versions in request handlers and move CPU-heavy work to a worker. Regular expressions with nested quantifiers on user input can backtrack exponentially and cause denial of service."
+  },
+  {
+    "docId": "py-mutable-defaults",
+    "ruleId": "py.mutable-default",
+    "category": "best-practice",
+    "source": "Google Python Style Guide",
+    "title": "Mutable default arguments",
+    "url": "https://google.github.io/styleguide/pyguide.html",
+    "text": "Python evaluates default argument values once, when the function is defined. A list or dict default is therefore shared between calls and accumulates state. Default to None and create the object inside the function. Use with statements so files, locks and connections are released when an exception is raised."
+  },
+  {
+    "docId": "design-single-responsibility",
+    "ruleId": "design.single-responsibility",
+    "category": "design",
+    "source": "Google Engineering Practices",
+    "title": "Keep units focused",
+    "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+    "text": "Functions and classes should be no more complex than the current requirement. Split a function that mixes input parsing, business rules and persistence, or that needs flags to select unrelated behaviour. Reuse an existing helper rather than duplicating logic. Do not add abstraction for hypothetical future needs."
+  },
+  {
+    "docId": "testing-changes",
+    "ruleId": "qual.missing-tests",
+    "category": "quality",
+    "source": "Google Engineering Practices",
+    "title": "Tests accompany behaviour changes",
+    "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+    "text": "New behaviour and bug fixes should come with tests in the same change. Tests should fail when the code breaks, cover error paths and boundary values, and avoid depending on wall-clock time, network access or execution order."
+  },
+  {
+    "docId": "debug-logging",
+    "ruleId": "qual.debug-logging",
+    "category": "quality",
+    "source": "OWASP Logging",
+    "title": "Logging hygiene",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+    "text": "Remove temporary console.log and print statements before merging and use the project's structured logger with an appropriate level. Do not log passwords, tokens, session ids or personal data. Strip newlines from user input written to line-based logs to prevent log forging."
+  }
+]
