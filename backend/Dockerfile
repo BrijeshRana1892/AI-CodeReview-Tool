@@ -1,37 +1,35 @@
 # syntax=docker/dockerfile:1.6
+# Build from the repo root: docker build -f backend/Dockerfile --target prod .
 
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache wget
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
 
 # ---------- dev ----------
 FROM base AS dev
 ENV NODE_ENV=development
-COPY package.json ./
-RUN npm install
-COPY src ./src
-COPY tests ./tests
+RUN npm ci -w backend
+COPY backend backend
+WORKDIR /app/backend
 EXPOSE 3001
-CMD ["npx", "nodemon", "--watch", "src", "--ext", "js,json", "src/index.js"]
+CMD ["npm", "run", "dev"]
 
 # ---------- build (prod deps only) ----------
 FROM base AS build
-ENV NODE_ENV=production
-COPY package.json ./
-RUN npm install --omit=dev
-COPY src ./src
+RUN npm ci -w backend --omit=dev
+COPY backend/src backend/src
+COPY backend/scripts backend/scripts
 
 # ---------- prod ----------
-FROM node:20-alpine AS prod
+FROM node:22-alpine AS prod
 WORKDIR /app
-RUN apk add --no-cache wget && adduser -D -u 10001 acr
-ENV NODE_ENV=production
-ENV PORT=3001
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/src ./src
-COPY package.json ./
+ENV NODE_ENV=production PORT=3001 SQLITE_PATH=/app/data/acr.sqlite
+COPY --from=build /app ./
+RUN adduser -D -u 10001 acr && mkdir -p data && chown acr data
 USER acr
 EXPOSE 3001
-HEALTHCHECK --interval=15s --timeout=3s --retries=5 \
-  CMD wget -qO- http://localhost:3001/api/health || exit 1
-CMD ["node", "src/index.js"]
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 \
+  CMD wget -qO- http://127.0.0.1:3001/api/health || exit 1
+CMD ["node", "backend/src/index.js"]

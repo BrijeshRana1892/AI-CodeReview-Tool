@@ -4,10 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { listRepos, createRepo, deleteRepo } = vi.hoisted(() => ({
+const { listRepos, createRepo, deleteRepo, indexRepo } = vi.hoisted(() => ({
   listRepos: vi.fn(),
   createRepo: vi.fn(),
   deleteRepo: vi.fn(),
+  indexRepo: vi.fn(),
 }));
 
 vi.mock('../src/api/client', () => ({
@@ -16,6 +17,7 @@ vi.mock('../src/api/client', () => ({
     listRepos,
     createRepo,
     deleteRepo,
+    indexRepo,
     getRepo: vi.fn(),
     listPulls: vi.fn(),
     getPull: vi.fn(),
@@ -60,6 +62,43 @@ describe('RepoManagerPage', () => {
     renderPage();
     expect(await screen.findByText('acme/widgets')).toBeInTheDocument();
     expect(screen.getByText(/index: pending/)).toBeInTheDocument();
+  });
+
+  it('starts indexing and shows progress', async () => {
+    const user = userEvent.setup();
+    const repo = {
+      id: 'r1',
+      fullName: 'acme/widgets',
+      defaultBranch: 'main',
+      indexStatus: 'pending',
+      indexProgress: 0,
+      chunkCount: 0,
+    };
+    listRepos
+      .mockResolvedValueOnce([repo])
+      .mockResolvedValue([{ ...repo, indexStatus: 'running', indexProgress: 40 }]);
+    indexRepo.mockResolvedValue({ jobId: 'j' });
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'index acme/widgets' }));
+    const bar = await screen.findByRole('progressbar');
+    expect(bar).toHaveAttribute('aria-valuenow', '40');
+    expect(screen.getByRole('button', { name: 'index acme/widgets' })).toBeDisabled();
+    expect(indexRepo.mock.calls[0][0]).toBe('r1');
+  });
+
+  it('shows why indexing failed', async () => {
+    listRepos.mockResolvedValue([
+      {
+        id: 'r1',
+        fullName: 'acme/widgets',
+        defaultBranch: 'main',
+        indexStatus: 'failed',
+        indexError: 'OpenAI request failed',
+        chunkCount: 0,
+      },
+    ]);
+    renderPage();
+    expect(await screen.findByText('OpenAI request failed')).toBeInTheDocument();
   });
 
   it('submits new repo via dialog', async () => {

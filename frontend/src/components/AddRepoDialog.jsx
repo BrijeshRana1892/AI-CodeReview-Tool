@@ -60,9 +60,7 @@ export default function AddRepoDialog({ open, onClose }) {
             required
           />
         </label>
-        {localError ? (
-          <div className="text-sm text-red-600">{localError}</div>
-        ) : null}
+        {localError ? <div className="text-sm text-red-600">{localError}</div> : null}
         {create.isError ? (
           <div className="text-sm text-red-600" role="alert">
             {create.error?.message || 'Failed to add repo'}

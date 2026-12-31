@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useRepo, usePull, usePullDiff } from '../hooks/useRepos';
+import { useLatestReview } from '../hooks/useReviews';
 import DiffViewer from '../components/DiffViewer';
+import ReviewPanel from '../components/ReviewPanel';
 import Badge from '../components/Badge';
 import Skeleton from '../components/Skeleton';
 import ErrorState from '../components/ErrorState';
@@ -16,6 +18,10 @@ export default function PullDetailPage() {
   const repoQ = useRepo(id);
   const pullQ = usePull(id, num);
   const diffQ = usePullDiff(id, num);
+  const reviewQ = useLatestReview(id, num);
+  // Line numbers only line up when the review saw the commit being shown.
+  const inline =
+    reviewQ.data?.headSha === diffQ.data?.headSha ? (reviewQ.data?.comments ?? []) : [];
 
   return (
     <div className="space-y-6">
@@ -35,17 +41,11 @@ export default function PullDetailPage() {
           <>
             <h1 className="mt-1 flex items-center gap-3 text-2xl font-semibold text-slate-900">
               <span>{pullQ.data.title}</span>
-              <span className="font-mono text-base text-slate-400">
-                #{pullQ.data.number}
-              </span>
+              <span className="font-mono text-base text-slate-400">#{pullQ.data.number}</span>
             </h1>
             <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
               <Badge tone={pullTone(pullQ.data)}>
-                {pullQ.data.mergedAt
-                  ? 'merged'
-                  : pullQ.data.draft
-                    ? 'draft'
-                    : pullQ.data.state}
+                {pullQ.data.mergedAt ? 'merged' : pullQ.data.draft ? 'draft' : pullQ.data.state}
               </Badge>
               <span>
                 {pullQ.data.user?.login} · {repoQ.data?.fullName} ·{' '}
@@ -71,21 +71,16 @@ export default function PullDetailPage() {
         ) : null}
       </div>
 
+      <ReviewPanel repoId={id} prNumber={Number(num)} headSha={diffQ.data?.headSha} />
+
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            Diff
-          </h2>
-          <div className="rounded-md border border-dashed border-slate-300 px-3 py-1 text-xs text-slate-500">
-            AI review lands in Phase 3–4
-          </div>
-        </div>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Diff</h2>
         {diffQ.isLoading ? (
           <Skeleton className="h-64" />
         ) : diffQ.isError ? (
           <ErrorState error={diffQ.error} title="Failed to load diff" />
         ) : (
-          <DiffViewer diff={diffQ.data} />
+          <DiffViewer diff={diffQ.data} comments={inline} />
         )}
       </section>
     </div>

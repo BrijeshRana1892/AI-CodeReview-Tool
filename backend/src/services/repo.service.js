@@ -21,6 +21,7 @@ function rowToRepo(row) {
     chunkCount: row.chunk_count,
     indexProgress: row.index_progress,
     indexError: row.index_error,
+    indexedSha: row.indexed_sha,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -32,7 +33,9 @@ async function createRepo({ owner, name }) {
   }
   const fullName = `${owner}/${name}`;
   const db = getDb();
-  const existing = db.prepare('SELECT * FROM repos WHERE full_name = ?').get(fullName);
+  const existing = db
+    .prepare('SELECT * FROM repos WHERE full_name = ? COLLATE NOCASE')
+    .get(fullName);
   if (existing) {
     throw createError(409, `Repo ${fullName} already tracked`, {
       code: 'REPO_EXISTS',
@@ -67,6 +70,12 @@ function getRepoById(id) {
   return rowToRepo(row);
 }
 
+function findByFullName(fullName) {
+  return rowToRepo(
+    getDb().prepare('SELECT * FROM repos WHERE full_name = ? COLLATE NOCASE').get(fullName),
+  );
+}
+
 function deleteRepo(id) {
   const res = getDb().prepare('DELETE FROM repos WHERE id = ?').run(id);
   if (res.changes === 0) {
@@ -74,7 +83,7 @@ function deleteRepo(id) {
   }
 }
 
-function updateIndexStatus(id, { status, progress, error, chunkCount }) {
+function updateIndexStatus(id, { status, progress, error, chunkCount, indexedSha }) {
   const db = getDb();
   const repo = db.prepare('SELECT * FROM repos WHERE id = ?').get(id);
   if (!repo) throw createError(404, 'Repo not found', { code: 'NOT_FOUND' });
@@ -82,8 +91,9 @@ function updateIndexStatus(id, { status, progress, error, chunkCount }) {
     `UPDATE repos SET
        index_status   = COALESCE(@status, index_status),
        index_progress = COALESCE(@progress, index_progress),
-       index_error    = COALESCE(@error, index_error),
+       index_error    = CASE WHEN @set_error THEN @error ELSE index_error END,
        chunk_count    = COALESCE(@chunk_count, chunk_count),
+       indexed_sha    = COALESCE(@indexed_sha, indexed_sha),
        updated_at     = @ts
      WHERE id = @id`,
   ).run({
@@ -91,6 +101,8 @@ function updateIndexStatus(id, { status, progress, error, chunkCount }) {
     status: status ?? null,
     progress: progress ?? null,
     error: error ?? null,
+    set_error: error === undefined ? 0 : 1, // null clears a previous error
+    indexed_sha: indexedSha ?? null,
     chunk_count: chunkCount ?? null,
     ts: nowIso(),
   });
@@ -101,6 +113,7 @@ module.exports = {
   createRepo,
   listRepos,
   getRepoById,
+  findByFullName,
   deleteRepo,
   updateIndexStatus,
   rowToRepo,

@@ -6,6 +6,10 @@ const logger = require('./logger');
 
 let client;
 
+function isEnabled() {
+  return Boolean(env.REDIS_URL);
+}
+
 function createClient() {
   const c = new IORedis(env.REDIS_URL, {
     lazyConnect: true,
@@ -26,6 +30,7 @@ function getRedis() {
 }
 
 async function connect() {
+  if (!isEnabled()) return null;
   const c = getRedis();
   if (c.status === 'ready' || c.status === 'connecting') return c;
   try {
@@ -37,6 +42,7 @@ async function connect() {
 }
 
 async function ping() {
+  if (!isEnabled()) return 'disabled';
   try {
     const res = await getRedis().ping();
     return res === 'PONG' ? 'ok' : 'down';
@@ -56,4 +62,4 @@ async function close() {
   }
 }
 
-module.exports = { getRedis, connect, ping, close };
+module.exports = { isEnabled, getRedis, connect, ping, close };

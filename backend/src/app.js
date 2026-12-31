@@ -9,8 +9,14 @@ const crypto = require('node:crypto');
 const env = require('./config/env');
 const logger = require('./config/logger');
 const routes = require('./routes');
+const webhooks = require('./routes/webhooks');
+const { rejectForeignOrigin } = require('./middleware/origin');
 const { createLimiter } = require('./middleware/rateLimit');
 const { notFound, errorHandler } = require('./middleware/error');
+
+// Status polling is cheap and frequent, so it does not spend the global budget.
+const isStatusPoll = (req) =>
+  req.method === 'GET' && /^\/(reviews\/[^/]+|repos|repos\/[^/]+\/index\/status)$/.test(req.path);
 
 function createApp() {
   const app = express();
@@ -36,11 +42,20 @@ function createApp() {
       credentials: true,
     }),
   );
+
+  // Before the JSON parser (needs raw bytes) and the limiter (GitHub controls fan-in).
+  app.use('/api/webhooks', webhooks);
+
+  app.use(rejectForeignOrigin);
   app.use(express.json({ limit: '1mb' }));
-  app.use(express.urlencoded({ extended: false }));
 
   if (env.NODE_ENV !== 'test') {
-    app.use('/api', createLimiter());
+    app.use('/api', createLimiter({ skip: isStatusPoll }));
+    // Each review costs LLM tokens. app.post matches this exact path only.
+    app.post(
+      '/api/reviews',
+      createLimiter({ bucket: 'reviews', max: 10, message: 'Too many reviews requested' }),
+    );
   }
 
   app.use('/api', routes);

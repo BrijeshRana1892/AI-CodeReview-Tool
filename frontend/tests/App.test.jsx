@@ -14,6 +14,10 @@ vi.mock('../src/api/client', () => ({
     getPullDiff: vi.fn(async () => ({ headSha: '', raw: '', files: [] })),
     createRepo: vi.fn(async () => ({})),
     deleteRepo: vi.fn(async () => ({})),
+    listReviews: vi.fn(async () => []),
+    reviewStats: vi.fn(() => new Promise(() => {})),
+    healthDeep: vi.fn(() => new Promise(() => {})),
+    getSettings: vi.fn(() => new Promise(() => {})),
   },
 }));
 

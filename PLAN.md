@@ -1,8 +1,16 @@
 # AI-Powered Code Review Tool — Implementation Plan
 
-Status: **Draft v1 — awaiting approval**
+Status: **Phases 1–6 implemented.** See README.md for current behaviour. Differences from this plan:
+
+- No LangChain: the pipeline calls the OpenAI and Pinecone SDKs directly.
+- Added offline modes: mock AI provider, SQLite vector store, in-memory queue.
+- API keys are not editable in the UI, because the API has no authentication.
+- Index progress lives in SQLite, not in `acr:index:status:*`.
+- The production stack is a separate file, `docker-compose.prod.yml`, not a compose profile.
+- Not done: latency and cost benchmarks (§6.7), demo GIF, `v1.0.0` tag.
+
 Owner: rbrijesh1892@gmail.com
-Last updated: 2026-04-18
+Last updated: 2026-12-31
 
 ---
 

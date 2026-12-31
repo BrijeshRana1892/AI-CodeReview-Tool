@@ -34,9 +34,10 @@ describe('repo.service', () => {
 
   it('rejects duplicates with a 409 error code', async () => {
     await repoService.createRepo({ owner: 'acme', name: 'widgets' });
-    await expect(
-      repoService.createRepo({ owner: 'acme', name: 'widgets' }),
-    ).rejects.toMatchObject({ status: 409, code: 'REPO_EXISTS' });
+    await expect(repoService.createRepo({ owner: 'acme', name: 'widgets' })).rejects.toMatchObject({
+      status: 409,
+      code: 'REPO_EXISTS',
+    });
   });
 
   it('updates index status', async () => {

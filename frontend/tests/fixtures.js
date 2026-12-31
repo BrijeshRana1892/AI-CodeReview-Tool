@@ -1,0 +1,38 @@
+export const comment = {
+  id: 'c1',
+  file: 'src/hello.js',
+  line: 2,
+  endLine: 2,
+  severity: 'critical',
+  category: 'security',
+  title: 'Use a parameterized query',
+  body: 'Bind **values** instead. <img src=x onerror=alert(1)>',
+  suggestion: 'db.query(sql, [name])',
+  ruleId: 'sec.sql-injection',
+  confidence: 0.87,
+  citations: [
+    { source: 'rag:doc', docId: 'd', title: 'OWASP A03', url: 'https://owasp.org/a03' },
+    { source: 'repo:file', file: 'src/db.js', lines: '1-9' },
+  ],
+  inDiff: true,
+};
+
+export const review = (patch = {}) => ({
+  id: 'rev1',
+  repoId: 'r1',
+  prNumber: 7,
+  status: 'completed',
+  headSha: 'abc',
+  model: 'gpt-4o-mini',
+  summary: 'One serious problem.',
+  overallRisk: 'high',
+  comments: [comment],
+  skippedFiles: [{ file: 'package-lock.json', reason: 'generated or vendored' }],
+  warnings: [],
+  metrics: { filesAnalyzed: 1, tokensIn: 100, tokensOut: 20, latencyMs: 2500, cacheHits: 0 },
+  error: null,
+  postedAt: null,
+  postError: null,
+  createdAt: '2026-04-18T12:00:00Z',
+  ...patch,
+});

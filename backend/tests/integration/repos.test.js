@@ -42,9 +42,7 @@ describe('repos routes (integration)', () => {
 
   async function createRepo() {
     fetchMock.mockImplementationOnce(async () => jsonResponse(repoFixture()));
-    const res = await request(app)
-      .post('/api/repos')
-      .send({ owner: 'acme', name: 'widgets' });
+    const res = await request(app).post('/api/repos').send({ owner: 'acme', name: 'widgets' });
     expect(res.status).toBe(201);
     return res.body;
   }
@@ -64,9 +62,7 @@ describe('repos routes (integration)', () => {
   it('rejects duplicate repo with 409', async () => {
     await createRepo();
     fetchMock.mockImplementationOnce(async () => jsonResponse(repoFixture()));
-    const res = await request(app)
-      .post('/api/repos')
-      .send({ owner: 'acme', name: 'widgets' });
+    const res = await request(app).post('/api/repos').send({ owner: 'acme', name: 'widgets' });
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('REPO_EXISTS');
   });
@@ -83,9 +79,7 @@ describe('repos routes (integration)', () => {
   });
 
   it('propagates GitHub 404 when adding missing repo', async () => {
-    fetchMock.mockImplementationOnce(async () =>
-      jsonResponse({ message: 'Not Found' }, 404),
-    );
+    fetchMock.mockImplementationOnce(async () => jsonResponse({ message: 'Not Found' }, 404));
     const res = await request(app).post('/api/repos').send({ owner: 'ghost', name: 'none' });
     expect(res.status).toBe(404);
   });
